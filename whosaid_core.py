@@ -32,7 +32,7 @@ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 
 APP_NAME = "WhoSaid"
-APP_VERSION = "0.8.8"
+APP_VERSION = "1.0.0"
 DEFAULT_MODEL = "large-v3-turbo"
 DEFAULT_LANGUAGE = None                 # None — определить язык автоматически
 DEFAULT_THRESHOLD = 0.6                  # меньше — больше участников
