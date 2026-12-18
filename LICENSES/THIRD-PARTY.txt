@@ -1,0 +1,49 @@
+СТОРОННИЕ КОМПОНЕНТЫ WHOSAID 0.8.8 / THIRD-PARTY COMPONENTS
+==========================================================
+
+WhoSaid.exe собран PyInstaller и содержит перечисленные ниже компоненты.
+Тексты лицензий лежат в этой папке; исходный код программы — в репозитории
+WhoSaid (все .py, тесты, README, requirements.txt, WhoSaid.spec).
+
+В Windows-архиве есть ffmpeg.exe (GPLv3), поэтому программа в целом
+распространяется на условиях GNU AGPL-3.0 / GPLv3, вместе с исходным кодом.
+Модели Whisper и определения участников в архив не входят: они скачиваются
+при первом запуске в %LOCALAPPDATA%\WhoSaid\models.
+
+Компонент              Версия          Лицензия                 Файл / источник
+---------------------  --------------  -----------------------  ------------------------------
+FFmpeg (ffmpeg.exe)    9.0.2 gyan.dev  GPLv3, сборка            FFmpeg-GPLv3.txt
+                                       --enable-gpl
+                                       --enable-version3
+                                       исходники: https://ffmpeg.org/download.html
+                                       сборка: https://www.gyan.dev/ffmpeg/builds/
+Python                 3.11            PSF License              Python-LICENSE.txt
+Tcl/Tk                 8.6             Tcl/Tk (BSD-подобная)    Tcl-Tk-license.terms.txt
+PyInstaller            6.22.3          GPLv2+ с исключением    PyInstaller-COPYING.txt
+faster-whisper         1.2.1           MIT                      faster-whisper-LICENSE.txt
+CTranslate2            4.9.3           MIT                      CTranslate2-LICENSE.txt
+sherpa-onnx            2.0.4           Apache-2.0               sherpa-onnx-LICENSE.txt
+onnxruntime            1.32.0          MIT                      onnxruntime-LICENSE.txt,
+                                                                onnxruntime-ThirdPartyNotices.txt
+NumPy                  2.4.6           BSD-3-Clause и др.       numpy-LICENSE.txt
+soundfile              0.14.0          BSD-3-Clause             soundfile-LICENSE.txt
+sounddevice            0.5.6           MIT                      sounddevice-LICENSE.txt
+av (PyAV)              18.1.1          BSD-3-Clause             av-LICENSE.txt
+python-docx            1.2.0           MIT                      python-docx-LICENSE.txt
+Pillow                 13.0.0          MIT-CMU                  Pillow-LICENSE.txt
+tkinterdnd2            0.7.0           MIT                      tkinterdnd2-LICENSE.txt
+tokenizers             0.23.3          Apache-2.0               tokenizers-LICENSE.txt
+huggingface-hub        2.7.0           Apache-2.0               huggingface-hub-LICENSE.txt
+tqdm                   4.70.2          MPL-2.0 / MIT            tqdm-LICENSE.txt
+lxml                   6.2.1           BSD-3-Clause             lxml-LICENSE.txt
+cffi                   2.1.1           MIT                      cffi-LICENSE.txt
+packaging              26.4            Apache-2.0 / BSD        packaging-LICENSE.txt
+setuptools             65.5.0          MIT                      setuptools-LICENSE.txt
+typing_extensions      4.16.0          PSF License              typing_extensions-LICENSE.txt
+
+NVIDIA CUDA/cuDNN и прочие пакеты nvidia-* в этот архив не входят:
+они нужны только для GPU-режима и устанавливаются отдельно (см. README).
+Тексты лицензий и уведомления сторонних библиотек в составе Python,
+PyInstaller, FFmpeg, ONNX Runtime и NumPy могут быть шире одного файла;
+основные тексты приложены, дополнительные — в самих проектах по ссылкам
+из строк таблицы.
