@@ -409,6 +409,10 @@ exe ещё нет — исходники из `.venv`.
 
 ## Готовая сборка
 
+Релизы для GitHub собираются workflow `.github/workflows/release.yml` по тегу
+`v*`: тесты, самотест, Windows-zip и `SHA256SUMS.txt`. Ниже — локальная
+сборка.
+
 `WhoSaid.exe` в корне проекта — автономный файл (Python, TkinterDnD,
 faster-whisper, sherpa-onnx, ffmpeg, sounddevice, python-docx и остальные
 библиотеки):

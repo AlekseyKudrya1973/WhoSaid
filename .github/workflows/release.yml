@@ -1,0 +1,121 @@
+name: Release
+
+# Собирает Windows-сборку, прогоняет тесты и самотест, прикладывает zip к
+# GitHub Release. Запускается при отправке тега v* или вручную.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Версия
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path whosaid_core.py -Pattern '^APP_VERSION = "(.+)"' -Encoding UTF8).Matches.Groups[1].Value
+          "WHOSAID_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "версия: $v"
+
+      - name: Зависимости
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: Скачать ffmpeg.exe (gyan.dev)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-dir
+          $exe = Get-ChildItem ffmpeg-dir -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $exe.FullName ffmpeg.exe
+          .\ffmpeg.exe -hide_banner -version | Select-Object -First 2
+
+      - name: Тесты
+        shell: pwsh
+        run: |
+          $env:CUDA_CACHE_DISABLE = '1'
+          python -m unittest test_core test_features test_ai test_models test_providers
+          if ($LASTEXITCODE -ne 0) { throw "тесты вернули $LASTEXITCODE" }
+
+      - name: Сборка PyInstaller
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean WhoSaid.spec
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller вернул $LASTEXITCODE" }
+
+      - name: Самотест готового exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\WhoSaid.exe" -ArgumentList "--selftest" -Wait -PassThru
+          $report = Join-Path $env:TEMP "whosaid-selftest.txt"
+          if (Test-Path $report) {
+            Get-Content $report -Encoding UTF8 | Select-Object -First 1
+            Get-Content $report -Encoding UTF8 | Select-Object -Last 1
+          }
+          if ($p.ExitCode -ne 0) { throw "самотест вернул $($p.ExitCode)" }
+
+      - name: Упаковать
+        shell: pwsh
+        run: |
+          $dst = "release/WhoSaid-$env:WHOSAID_VERSION-windows-x64"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Copy-Item dist/WhoSaid.exe, README.md, LICENSE, ЗАПУСТИТЬ.cmd $dst
+          Copy-Item LICENSES $dst -Recurse
+          Compress-Archive -Path $dst -DestinationPath "release/WhoSaid-$env:WHOSAID_VERSION-windows-x64.zip" -Force
+          Get-Item "release/WhoSaid-$env:WHOSAID_VERSION-windows-x64.zip" | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Публикация релиза
+    needs: [windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Версия
+        run: |
+          v=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' whosaid_core.py | head -1)
+          echo "WHOSAID_VERSION=$v" >> "$GITHUB_ENV"
+          echo "версия: $v"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: Контрольные суммы
+        run: |
+          cd assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Проверить описание выпуска
+        run: |
+          test -f "docs/release-$WHOSAID_VERSION.md" || (echo "Нет docs/release-$WHOSAID_VERSION.md" && exit 1)
+
+      - name: Приложить файлы к релизу
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.WHOSAID_VERSION }}
+          name: WhoSaid ${{ env.WHOSAID_VERSION }}
+          body_path: docs/release-${{ env.WHOSAID_VERSION }}.md
+          files: assets/*
+          fail_on_unmatched_files: true
